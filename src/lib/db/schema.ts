@@ -76,6 +76,7 @@ export const clinics = sqliteTable("clinics", {
 
   // Content
   about:        text("about"),    // JSON with amenities/accessibility
+  extendedAbout: text("extended_about"), // editor-written overview; overrides the review-derived one
   services:     text("services"),
   languages:    text("languages"),
   openingHours: text("opening_hours"), // JSON: {"Monday":"9AM-8PM",...}

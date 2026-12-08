@@ -10,7 +10,7 @@
 
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import { isNotNull, eq, and } from "drizzle-orm";
+import { isNotNull, eq, and, inArray } from "drizzle-orm";
 import { clinics, clinicReviews, cities, categories } from "../src/lib/db/schema";
 
 const argVal = (flag: string): string | undefined => {
@@ -103,12 +103,18 @@ async function main() {
   const withReviews = new Set(
     (await db.select({ id: clinicReviews.clinicId }).from(clinicReviews)).map((r) => r.id)
   );
+  // --ids 1,2,3 → only these clinics. --refresh → don't skip clinics that already have reviews
+  // (new reviews are deduped by google_review_id, so a refresh only adds what's new).
+  const idsArg = argVal("--ids");
+  const ids = idsArg ? idsArg.split(",").map((x) => parseInt(x, 10)).filter(Number.isFinite) : null;
+  const refresh = process.argv.includes("--refresh");
   const conds = [isNotNull(clinics.googlePlaceId)];
+  if (ids) conds.push(inArray(clinics.id, ids));
   if (cityId != null) conds.push(eq(clinics.cityId, cityId));
   if (catId != null)  conds.push(eq(clinics.categoryId, catId));
   const allClinics = (
     await db.select({ id: clinics.id, placeId: clinics.googlePlaceId }).from(clinics).where(and(...conds))
-  ).filter((c) => !withReviews.has(c.id));
+  ).filter((c) => refresh || !withReviews.has(c.id));
 
   console.log(`Clinics to fetch${argCity ? ` [${argCity}/${argCat ?? "all"}]` : ""}: ${allClinics.length} (skipped ${withReviews.size} already-reviewed)`);
 

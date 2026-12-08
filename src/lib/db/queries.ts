@@ -64,6 +64,7 @@ export type ClinicProfile = {
   verified:           boolean | null;
   featured:           boolean | null;
   about:              string | null;
+  extendedAbout:      string | null;
   services:           string | null;
   languages:          string | null;
   openingHours:       string | null;
@@ -160,6 +161,7 @@ export async function getClinicProfile(
       verified:           clinics.verified,
       featured:           clinics.featured,
       about:              clinics.about,
+      extendedAbout:      clinics.extendedAbout,
       services:           clinics.services,
       languages:          clinics.languages,
       openingHours:       clinics.openingHours,
@@ -687,7 +689,7 @@ export async function getBranchProfile(
     googlePlaceId: clinics.googlePlaceId, cid: clinics.cid, googleRating: clinics.googleRating,
     googleReviewsCount: clinics.googleReviewsCount, englishSpeaking: clinics.englishSpeaking,
     nearBts: clinics.nearBts, nearMrt: clinics.nearMrt, openWeekends: clinics.openWeekends,
-    verified: clinics.verified, featured: clinics.featured, about: clinics.about, services: clinics.services,
+    verified: clinics.verified, featured: clinics.featured, about: clinics.about, extendedAbout: clinics.extendedAbout, services: clinics.services,
     languages: clinics.languages, openingHours: clinics.openingHours, photoUrl: clinics.photoUrl,
     reviewPositives: clinics.reviewPositives, reviewNegatives: clinics.reviewNegatives,
     reviewSummaryCount: clinics.reviewSummaryCount, reviewSummaryUpdatedAt: clinics.reviewSummaryUpdatedAt,

@@ -10,8 +10,8 @@
 
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import { eq, isNull, sql } from "drizzle-orm";
-import { clinics, clinicReviews } from "../src/lib/db/schema";
+import { eq, inArray, isNull, sql } from "drizzle-orm";
+import { clinics, clinicReviews, categories } from "../src/lib/db/schema";
 
 /* ─── Env validation ─────────────────────────────────────────────── */
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
@@ -153,6 +153,9 @@ Rules:
 /* ─── Main ───────────────────────────────────────────────────────── */
 async function main() {
   const isTest = process.argv.includes("--test");
+  // --ids 1,2,3 → (re)summarise exactly these clinics, even if they already have a summary.
+  const idsArg = process.argv.includes("--ids") ? process.argv[process.argv.indexOf("--ids") + 1] : undefined;
+  const ids = idsArg ? idsArg.split(",").map((x) => parseInt(x, 10)).filter(Number.isFinite) : null;
   const LIMIT  = isTest ? 3 : Infinity;
 
   console.log(isTest
@@ -168,9 +171,11 @@ async function main() {
       nameEn:             clinics.nameEn,
       district:           clinics.district,
       googleReviewsCount: clinics.googleReviewsCount,
+      categoryName:       categories.name,
     })
     .from(clinics)
-    .where(isNull(clinics.reviewPositives))
+    .innerJoin(categories, eq(clinics.categoryId, categories.id))
+    .where(ids ? inArray(clinics.id, ids) : isNull(clinics.reviewPositives))
     .orderBy(sql`${clinics.googleReviewsCount} DESC`);
 
   /* Filter in-process: need >= 5 text reviews in clinic_reviews */
@@ -227,7 +232,7 @@ async function main() {
       const { raw, parsed } = await callClaude(
         displayName,
         clinic.district,
-        "Physiotherapy",
+        clinic.categoryName, // was hardcoded "Physiotherapy" for every category
         reviewRows
       );
 

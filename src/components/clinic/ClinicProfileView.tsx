@@ -521,8 +521,8 @@ export default function ClinicProfileView({ clinic, reviews, stations, prices, n
   /* Key terms extracted from all bullets */
   const keyTerms = extractKeyTerms([...posFiltered, ...negFiltered]);
 
-  /* Overview paragraph — first positive bullet, capped at 100 words */
-  const overview = posFiltered[0] ? truncate(posFiltered[0], 100) : null;
+  /* Overview paragraph — editor-written overview if set, else first positive bullet (≤100 words) */
+  const overview = clinic.extendedAbout?.trim() || (posFiltered[0] ? truncate(posFiltered[0], 100) : null);
 
   /* English-only patient voices: ≥4 stars, limit 3 */
   const patientVoices = allReviews
