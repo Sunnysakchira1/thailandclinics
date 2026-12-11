@@ -103,7 +103,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Which Thai cities are covered?",
-    a: "Bangkok is fully indexed with 330+ clinics. Chiang Mai, Phuket, Pattaya and Koh Samui are being added in 2026.",
+    a: "Bangkok, Phuket and Pattaya are live, covering dental, physiotherapy, cosmetic, wellness and fertility clinics. Chiang Mai and Koh Samui are next.",
   },
   {
     q: "Is Thailand good for medical tourism?",
