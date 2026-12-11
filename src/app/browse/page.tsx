@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Nav from "@/components/layout/Nav";
+import { getCityClinicCount } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
   title: "Browse Clinics in Thailand — By City & Specialty | ThailandClinics",
@@ -9,11 +10,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/browse/" },
 };
 
-const CITIES = [
-  { label: "Bangkok",    slug: "bangkok",    count: "330+" },
-  { label: "Chiang Mai", slug: "chiang-mai", count: "Coming soon" },
-  { label: "Phuket",     slug: "phuket",     count: "Coming soon" },
-  { label: "Pattaya",    slug: "pattaya",    count: "Coming soon" },
+const CITY_LIST = [
+  { label: "Bangkok",    slug: "bangkok" },
+  { label: "Phuket",     slug: "phuket" },
+  { label: "Pattaya",    slug: "pattaya" },
+  { label: "Chiang Mai", slug: "chiang-mai" },
 ];
 
 const SPECIALTIES = [
@@ -35,7 +36,7 @@ const SPECIALTIES = [
   {
     label:       "Wellness",
     slug:        "wellness-clinics",
-    description: "Yoga, spa, meditation, holistic health.",
+    description: "IV therapy, health screening, longevity, Chinese medicine.",
   },
   {
     label:       "IVF & Fertility",
@@ -44,7 +45,11 @@ const SPECIALTIES = [
   },
 ];
 
-export default function BrowsePage() {
+export default async function BrowsePage() {
+  const CITIES = await Promise.all(CITY_LIST.map(async (c) => {
+    const n = await getCityClinicCount(c.slug);
+    return { ...c, count: n > 0 ? `${n} clinics` : "Coming soon" };
+  }));
   return (
     <>
       <Nav />
@@ -129,7 +134,7 @@ export default function BrowsePage() {
                     fontSize:   "13px",
                     color:      "var(--muted)",
                   }}>
-                    {city.count} clinics
+                    {city.count}
                   </p>
                 </div>
               </Link>
