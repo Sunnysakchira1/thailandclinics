@@ -121,6 +121,7 @@ function parseHours(raw: string | null): { openLate: number } {
   const openLate = WEEKDAYS.some(day => {
     const entry = hours[day]
     if (!entry) return false
+    if (/24 hours|24h|open 24/i.test(String(entry))) return true  // 24-hour clinics are open late
     return closingHour(entry) >= 20
   }) ? 1 : 0
 
