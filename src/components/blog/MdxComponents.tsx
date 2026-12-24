@@ -20,6 +20,39 @@ const TABLE_CELL: React.CSSProperties = {
   textAlign:   "start",
 };
 
+/** Responsive YouTube embed (privacy-enhanced domain) with VideoObject schema. */
+function YouTube({ id, title, description, uploadDate, duration }: {
+  id: string; title: string; description?: string; uploadDate?: string; duration?: string;
+}) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: title,
+    description: description ?? title,
+    thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    ...(uploadDate ? { uploadDate } : {}),
+    ...(duration ? { duration } : {}),
+    contentUrl: `https://www.youtube.com/watch?v=${id}`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
+  };
+  return (
+    <figure style={{ margin: "28px 0" }}>
+      <div style={{ position: "relative", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: "6px", background: "#000" }}>
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}
+          title={title}
+          loading="lazy"
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
+        />
+      </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    </figure>
+  );
+}
+
 /** In-article call to action. Use sparingly: one or two per post. */
 function CtaBlock({ eyebrow, title, body, href, label }: {
   eyebrow: string; title: string; body: string; href: string; label: string;
@@ -140,6 +173,7 @@ export const mdxComponents: MDXComponents = {
   ),
   CtaBlock,
   PremiumBox,
+  YouTube,
   Figure,
   InShort,
   blockquote: ({ children }) => (
